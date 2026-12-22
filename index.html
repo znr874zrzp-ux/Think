@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Python 零基础冒险岛 · 100关完整版</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    body {
+      background-color: #161b22;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    @media (min-width: 640px) {
+      body { align-items: center; padding: 24px; }
+    }
+    .game-container {
+      background-color: #21262d;
+      width: 100%;
+      max-width: 680px;
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      border: 1px solid #30363d;
+    }
+    .header {
+      background: linear-gradient(135deg, #2b5b84 0%, #1f4260 100%);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .header h1 {
+      font-size: 1.1rem;
+      color: #ffd43b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: bold;
+    }
+    .badge, .icon-btn {
+      background: rgba(0, 0, 0, 0.32);
+      padding: 5px 10px;
+      border-radius: 20px;
+      color: #fff;
+      border: none;
+      white-space: nowrap;
+    }
+    .icon-btn { cursor: pointer; font-size: 0.85rem; }
+    .icon-btn:hover { background: rgba(0, 0, 0, 0.5); }
+
+    /* 章节导航栏 */
+    .chapter-bar {
+      background-color: #161b22;
+      padding: 10px 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      border-bottom: 1px solid #30363d;
+    }
+    .chapter-select {
+      flex: 1;
+      background-color: #21262d;
+      color: #e2e8f0;
+      border: 1px solid #30363d;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .progress-track { width: 100%; height: 5px; background-color: #0d1117; }
+    .progress-fill { height: 100%; background-color: #ffd43b; width: 0%; transition: width 0.35s ease; }
+
+    /* 关卡网格抽屉 */
+    .map-drawer {
+      display: none;
+      background-color: #161b22;
+      padding: 14px 16px;
+      border-bottom: 1px solid #30363d;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 480px) {
+      .map-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .map-node {
+      background: #21262d;
+      border: 1px solid #30363d;
+      color: #8b949e;
+      border-radius: 6px;
+      padding: 6px 0;
+      font-size: 0.8rem;
+      text-align: center;
+      cursor: pointer;
+    }
+    .map-node.solved { background: rgba(46, 160, 67, 0.2); border-color: #2ea043; color: #7ee787; }
+    .map-node.active { border-color: #ffd43b; color: #ffd43b; font-weight: bold; }
+
+    .content { padding: 18px; }
+    .chapter-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: #ffd43b;
+      background: rgba(255, 212, 59, 0.12);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .level-title { font-size: 1.12rem; color: #58a6ff; margin-bottom: 10px; line-height: 1.4; }
+    .story-box {
+      background-color: #161b22;
+      border-left: 4px solid #ffd43b;
+      padding: 11px 14px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      line-height: 1.55;
+      font-size: 0.93rem;
+    }
+    .code-editor {
+      background-color: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.95rem;
+      color: #c9d1d9;
+      margin-bottom: 12px;
+      line-height: 1.85;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .code-input {
+      background-color: #161b22;
+      border: 2px solid #58a6ff;
+      border-radius: 6px;
+      color: #ffd43b;
+      font-family: inherit;
+      font-size: 15px;
+      padding: 2px 6px;
+      width: 125px;
+      outline: none;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .code-input:focus { border-color: #ffd43b; box-shadow: 0 0 8px rgba(255, 212, 59, 0.3); }
+
+    .quick-keys { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .key-chip {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+      color: #ffd43b;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      min-height: 34px;
+    }
+    .key-chip:active { background-color: #3776ab; color: #fff; }
+    .hint-text { font-size: 0.86rem; color: #8b949e; margin-bottom: 14px; line-height: 1.5; }
+
+    .btn-group { display: flex; gap: 10px; }
+    button.action-btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 46px;
+    }
+    button.action-btn:active { transform: scale(0.98); }
+    .btn-primary { background-color: #2ea043; color: white; flex: 2; }
+    .btn-primary:hover { background-color: #3fb950; }
+    .btn-secondary { background-color: #30363d; color: #e2e8f0; flex: 1; }
+    .btn-secondary:hover { background-color: #484f58; }
+
+    .terminal-box {
+      display: none;
+      background-color: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      margin-top: 14px;
+      overflow: hidden;
+      font-family: "Fira Code", Consolas, Monaco, monospace;
+    }
+    .terminal-header {
+      background-color: #161b22;
+      padding: 5px 12px;
+      font-size: 0.76rem;
+      color: #8b949e;
+      border-bottom: 1px solid #30363d;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .terminal-body { padding: 10px 14px; color: #58a6ff; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; }
+
+    .feedback { margin-top: 12px; padding: 12px 14px; border-radius: 8px; display: none; line-height: 1.55; font-size: 0.92rem; }
+    .feedback.success { display: block; background-color: rgba(46, 160, 67, 0.15); border: 1px solid #2ea043; color: #7ee787; }
+    .feedback.error { display: block; background-color: rgba(248, 81, 73, 0.15); border: 1px solid #f85149; color: #ff7b72; }
+  </style>
+</head>
+<body>
+
+<div class="game-container">
+  <div class="header">
+    <h1>🐍 Python 冒险岛 · 百关试炼</h1>
+    <div class="status-bar">
+      <button class="icon-btn" id="sound-toggle" onclick="toggleSound()">🔊</button>
+      <span class="badge" id="level-indicator">1 / 100</span>
+      <span class="badge" id="solved-indicator">已通关: 0</span>
+    </div>
+  </div>
+
+  <div class="chapter-bar">
+    <select class="chapter-select" id="chapter-select" onchange="jumpChapter(this.value)"></select>
+    <button class="icon-btn" onclick="toggleMap()">🗺️ 关卡地图</button>
+    <button class="icon-btn" onclick="resetProgress()" title="清空进度">🔄</button>
+  </div>
+
+  <div class="map-drawer" id="map-drawer">
+    <div class="map-grid" id="map-grid"></div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-bar"></div>
+  </div>
+
+  <div class="content">
+    <span class="chapter-tag" id="chapter-tag">第一章</span>
+    <h2 class="level-title" id="level-title">加载中...</h2>
+    <div class="story-box" id="story-text"></div>
+    <div class="code-editor" id="code-box"></div>
+    <div class="quick-keys" id="quick-keys"></div>
+    <div class="hint-text" id="hint-text"></div>
+
+    <div class="btn-group">
+      <button class="action-btn btn-primary" id="submit-btn" onclick="checkAnswer()">▶ 运行代码</button>
+      <button class="action-btn btn-secondary" id="next-btn" onclick="nextLevel()" style="display: none; flex: 2;">下一关 ➡</button>
+      <button class="action-btn btn-secondary" id="skip-btn" onclick="skipLevel()">跳过</button>
+    </div>
+
+    <div class="terminal-box" id="terminal-box">
+      <div class="terminal-header">
+        <span class="dot" style="background:#ff5f56"></span>
+        <span class="dot" style="background:#ffbd2e"></span>
+        <span class="dot" style="background:#27c93f"></span>
+        <span style="margin-left:4px;">Python 3.12 终端输出</span>
+      </div>
+      <div class="terminal-body" id="terminal-output"></div>
+    </div>
+
+    <div class="feedback" id="feedback-box"></div>
+  </div>
+</div>
+
+<script>
+  const chapters = [
+    "第一章：新手村启程（输出与变量）",
+    "第二章：炼金工坊（数据类型与运算）",
+    "第三章：卷轴密文（字符串与拼接）",
+    "第四章：真理之门（布尔值与条件分支）",
+    "第五章：时空回廊（while 与 for 循环）",
+    "第六章：冒险者行囊（列表与元组）",
+    "第七章：皇家档案馆（字典与集合）",
+    "第八章：魔法卷轴封装（函数与参数）",
+    "第九章：深渊护盾（try-except 异常处理）",
+    "第十章：魔王城终局（综合实战试炼）"
+  ];
+
+  // 紧凑题库格式：[标题, 剧情故事, 填空前代码, 填空后代码, 正确答案数组, 快捷选项数组, 终端输出, 提示, 解析]
+  const rawLevels = [
+    // ================= 第一章：输出与变量 (1-10) =================
+    ["屏幕问候", "唤醒沉睡的勇者系统，输出 'Hello Hero'。", "", "('Hello Hero')", ["print"], ["print", "echo", "say", "show"], ">>> Hello Hero", "使用 Python 最基础的打印函数。", "print() 可以将括号里的内容输出到屏幕上。"],
+    ["单行注释", "在代码中写下笔记，让 Python 解释器忽略这一行。", "", " 这是我的第一行注释\nprint('启动成功')", ["#"], ["#", "//", "--", "/*"], ">>> 启动成功", "Python 使用井号作为单行注释符号。", "# 后面的内容不会被执行，专门用来给程序员写备注。"],
+    ["创建血量变量", "将勇者的初始生命值 hp 设为 100。", "hp ", " 100\nprint(hp)", ["="], ["=", "==", ":", "->"], ">>> 100", "单个等号表示赋值。", "hp = 100 把右侧的数值存入左侧的变量中。"],
+    ["变量更新", "喝下小瓶红药水，让原有 hp 增加 20。", "hp = 80\nhp ", " 20\nprint(hp)", ["+="], ["+=", "=+", "++", "+"], ">>> 100", "复合赋值运算符 += 等价于 hp = hp + 20。", "+= 是非常常用的累加简写。"],
+    ["查看类型", "鉴定神秘宝石的数据类型。", "gem = 99.5\nprint(", "(gem))", ["type"], ["type", "typeof", "kind", "class"], ">>> <class 'float'>", "内置函数 type() 可以返回变量的类型。", "99.5 带有小数点，属于浮点数 float 类型。"],
+    ["多变量同时赋值", "同时初始化坐标 x 和 y 为 0。", "x, y ", " 0, 0\nprint(x, y)", ["="], ["=", "==", ":", "in"], ">>> 0 0", "Python 支持一行代码给多个变量赋值。", "x, y = 0, 0 会按顺序把值分别赋给 x 和 y。"],
+    ["变量值交换", "交换左右手武器，无需借助第三个临时变量。", "left, right = '盾', '剑'\nleft, right = ", "\nprint(left, right)", ["right, left"], ["right, left", "left, right", "swap()", "reverse"], ">>> 剑 盾", "把右边按相反顺序排列即可。", "Python 独有的元组解包特性让变量交换极其优雅。"],
+    ["接收玩家输入", "弹出输入框，询问勇者的名字。", "name = ", "('请输入勇者大名: ')\nprint('欢迎,', name)", ["input"], ["input", "scan", "read", "get"], ">>> 欢迎, 亚瑟", "使用 input() 获取键盘输入。", "input() 会暂停程序等待用户输入，并返回字符串。"],
+    ["删除无用变量", "销毁已经失效的临时诅咒变量 curse。", "curse = '虚弱'\n", " curse\nprint('诅咒已解除')", ["del"], ["del", "remove", "drop", "unset"], ">>> 诅咒已解除", "使用 del 关键字删除变量。", "del 可以释放变量占用的内存空间。"],
+    ["打印分隔符", "输出三个装备名称，用短横线 - 连接。", "print('头盔', '铠甲', '战靴', ", "='-')", ["sep"], ["sep", "end", "split", "join"], ">>> 头盔-铠甲-战靴", "sep 参数控制多个打印项之间的分隔符。", "默认 sep 是空格，改为 '-' 后就会用短横线连接。"],
+
+    // ================= 第二章：数据类型与运算 (11-20) =================
+    ["整数除法（地板除）", "17 枚金币分给 5 名队员，每人最多分得几枚整币？", "coins = 17 ", " 5\nprint(coins)", ["//"], ["//", "/", "%", "**"], ">>> 3", "双斜杠 // 表示向下取整的除法。", "17 // 5 结果为 3，舍去小数部分。"],
+    ["求余数（取模）", "17 枚金币分给 5 人后，还剩下几枚？", "leftover = 17 ", " 5\nprint(leftover)", ["%"], ["%", "//", "/", "&"], ">>> 2", "百分号 % 用于计算除法的余数。", "17 除以 5 商 3 余 2，取模常用于判断奇偶数。"],
+    ["幂运算（次方）", "魔法阵能量每层翻倍，计算 2 的 10 次方。", "power = 2 ", " 10\nprint(power)", ["**"], ["**", "^", "*", "^^"], ">>> 1024", "两个星号 ** 表示乘方运算。", "注意在 Python 中 ^ 是按位异或，** 才是次方。"],
+    ["字符串转整数", "输入框拿到的等级是文本 '15'，把它转成整数再加 1。", "lv = ", "('15') + 1\nprint(lv)", ["int"], ["int", "str", "float", "num"], ">>> 16", "int() 函数可以将数字字符串转换为整数。", "不同类型不能直接相加，必须先用 int() 转换。"],
+    ["数字转字符串", "把整数金币数量转为字符串以便展示。", "gold_str = ", "(500)\nprint(type(gold_str))", ["str"], ["str", "int", "text", "char"], ">>> <class 'str'>", "str() 可以将任何对象转为字符串。", "转换后就可以和其他文本自由拼接了。"],
+    ["保留两位小数", "将暴击率 0.34567 四舍五入保留 2 位小数。", "crit = ", "(0.34567, 2)\nprint(crit)", ["round"], ["round", "ceil", "floor", "fix"], ">>> 0.35", "内置函数 round(数字, 小数位数) 用于四舍五入。", "round(0.34567, 2) 会返回 0.35。"],
+    ["计算绝对值", "计算坐标 -15 到原点的绝对距离。", "dist = ", "(-15)\nprint(dist)", ["abs"], ["abs", "fabs", "pos", "len"], ">>> 15", "abs() 返回数字的绝对值。", "无论正数还是负数，abs() 都会返回非负数。"],
+    ["寻找最大值", "从三次伤害值中找出最高暴击伤害。", "dmg = ", "(120, 350, 210)\nprint(dmg)", ["max"], ["max", "min", "top", "high"], ">>> 350", "max() 可以直接找出一组数中的最大值。", "同理，min() 可以用来找出最小值。"],
+    ["科学计数法", "表示 1 乘以 10 的 6 次方（一百万金币）。", "million = 1", "6\nprint(int(million))", ["e"], ["e", "p", "x", "k"], ">>> 1000000", "科学计数法使用字母 e 或 E。", "1e6 默认是浮点数 1000000.0。"],
+    ["布尔值转换", "数字 0 转换成布尔值时是 True 还是 False？", "print(", "(0))", ["bool"], ["bool", "int", "is", "flag"], ">>> False", "bool() 可以查看值的真假属性。", "在 Python 中，0、空字符串、空列表转为 bool 都是 False。"],
+
+    // ================= 第三章：字符串与拼接 (21-30) =================
+    ["加号字符串拼接", "把称号和名字用 + 拼接成完整头衔。", "title = '屠龙者' ", " '雷欧'\nprint(title)", ["+"], ["+", "&", ".", ","], ">>> 屠龙者雷欧", "两个字符串之间可以用 + 直接首尾相连。", "加号拼接只能用于字符串与字符串之间。"],
+    ["字符串重复魔法", "快速生成 5 个连续的感叹号增强气势。", "shout = '!' ", " 5\nprint(shout)", ["*"], ["*", "+", "^", "%"], ">>> !!!!!", "字符串乘以整数 n 会重复 n 次。", "这是 Python 非常实用的快捷语法。"],
+    ["f-string 格式化拼接", "在字符串前加上特定字母，直接嵌入变量值。", "hp = 95\nmsg = ", "'当前血量: {hp}'\nprint(msg)", ["f"], ["f", "r", "b", "u"], ">>> 当前血量: 95", "f-string 是最推荐的字符串格式化方式。", "在引号前加 f，花括号 {} 里的变量会自动替换为值。"],
+    ["测量咒语长度", "统计密文 'abracadabra' 一共有多少个字符。", "length = ", "('abracadabra')\nprint(length)", ["len"], ["len", "size", "count", "length"], ">>> 11", "len() 用于获取字符串或容器的长度。", "len('abracadabra') 返回字符总数 11。"],
+    ["字母全转大写", "把暗号 'open sesame' 转换成全大写形式。", "code = 'open sesame'.", "()\nprint(code)", ["upper"], ["upper", "lower", "title", "caps"], ">>> OPEN SESAME", "字符串方法 .upper() 将所有字母转为大写。", "对应的转小写方法是 .lower()。"],
+    ["去除首尾空格", "清理玩家输入名字前后多余的空格。", "raw = '  艾琳  '\nclean = raw.", "()\nprint(clean)", ["strip"], ["strip", "trim", "clean", "cut"], ">>> 艾琳", ".strip() 可以去掉字符串两端的空白字符。", "处理用户输入时经常用 .strip() 防止空格干扰。"],
+    ["字符串替换", "把诅咒卷轴里的 '失败' 替换成 '胜利'。", "scroll = '必将失败'\nnew_s = scroll.", "('失败', '胜利')\nprint(new_s)", ["replace"], ["replace", "change", "sub", "swap"], ">>> 必将胜利", ".replace(旧文本, 新文本) 用于替换内容。", "它会返回一个替换后的新字符串。"],
+    ["字符串切片", "截取单词 'Python' 的前两个字母 'Py'。", "word = 'Python'\nprint(word[0:", "])", ["2"], ["2", "1", "3", "0"], ">>> Py", "切片 [开始:结束] 遵循“左闭右开”原则。", "word[0:2] 会取索引 0 和 1 的字符，不包含 2。"],
+    ["字符串拆分", "把逗号分隔的道具清单拆分成列表。", "items = '剑,盾,药水'\nbox = items.", "(',')\nprint(box)", ["split"], ["split", "cut", "slice", "break"], ">>> ['剑', '盾', '药水']", ".split(',') 按指定分隔符把字符串切成列表。", "如果不传参数，默认按空格拆分。"],
+    ["换行转义字符", "只用一个 print 语句分两行输出 '第一行' 和 '第二行'。", "print('第一行", "第二行')", ["\\n"], ["\\n", "\\t", "/n", "\\r"], ">>> 第一行\n第二行", "反斜杠加 n 表示换行符。", "\\t 则表示制表符（Tab 缩进）。"],
+
+    // ================= 第四章：布尔值与条件分支 (31-40) =================
+    ["相等比较运算符", "判断密码输入是否等于 '1234'。", "pwd = '1234'\nif pwd ", " '1234':\n    print('解锁成功')", ["=="], ["==", "=", "===", "is"], ">>> 解锁成功", "判断是否相等要用双等号 ==。", "单等号是赋值，双等号才是比较，新手最容易混淆。"],
+    ["不等于运算符", "只要怪物状态不等于 '死亡'，就继续警戒。", "state = '眩晕'\nif state ", " '死亡':\n    print('保持警戒！')", ["!="], ["!=", "<>", "==", "not"], ">>> 保持警戒！", "叹号加等号 != 表示不等于。", "条件成立时返回 True。"],
+    ["逻辑与 and", "必须同时拥有钥匙且等级大于 10 才能开门。", "has_key = True\nlv = 12\nif has_key ", " lv > 10:\n    print('大门开启')", ["and"], ["and", "&&", "or", "&"], ">>> 大门开启", "Python 直接使用英文单词 and 表示“并且”。", "and 两边同时为 True 时结果才为 True。"],
+    ["逻辑或 or", "VIP 玩家或者拥有通行证即可免费入场。", "is_vip = False\nhas_pass = True\nif is_vip ", " has_pass:\n    print('欢迎入场')", ["or"], ["or", "||", "and", "|"], ">>> 欢迎入场", "英文单词 or 表示“或者”。", "只要有一个条件满足，整体就为 True。"],
+    ["逻辑非 not", "当没有中毒时，正常恢复体力。", "poisoned = False\nif ", " poisoned:\n    print('体力恢复中')", ["not"], ["not", "!", "no", "~"], ">>> 体力恢复中", "not 用于对布尔值取反。", "not False 的结果就是 True。"],
+    ["多分支 elif", "血量大于 50 正常，否则如果大于 20 警告。", "hp = 30\nif hp > 50:\n    print('健康')\n", " hp > 20:\n    print('血量偏低')", ["elif"], ["elif", "elseif", "else if", "if"], ">>> 血量偏低", "Python 把 else if 缩写为 elif。", "可以连续写多个 elif 来判断多种区间。"],
+    ["兜底分支 else", "前面所有条件都不满足时，执行最后的兜底分支。", "score = 40\nif score >= 60:\n    print('及格')\n", ":\n    print('需要重修')", ["else"], ["else", "elif", "other", "default"], ">>> 需要重修", "else 后面直接加冒号，不需要写条件。", "当所有 if 和 elif 均为 False 时进入 else。"],
+    ["成员运算符 in", "检查咒语中是否包含关键字 '火'。", "spell = '烈焰火球'\nif '火' ", " spell:\n    print('火系魔法！')", ["in"], ["in", "has", "at", "on"], ">>> 火系魔法！", "in 可以快速判断子串或元素是否存在。", "返回 True 或 False，非常直观。"],
+    ["三元条件表达式", "一行代码判断：如果 hp > 0 状态为 '存活' 否则为 '阵亡'。", "hp = 10\nstatus = '存活' ", " hp > 0 else '阵亡'\nprint(status)", ["if"], ["if", "when", "?", "for"], ">>> 存活", "Python 的三元表达式写法：值1 if 条件 else 值2。", "适合写简单的二选一赋值。"],
+    ["身份运算符 is", "判断变量 target 是否为空值 None。", "target = None\nif target ", " None:\n    print('未锁定目标')", ["is"], ["is", "==", "in", "="], ">>> 未锁定目标", "判断是否为 None 时，官方推荐用 is None。", "None 是 Python 中表示“空/无”的特殊常量。"],
+
+    // ================= 第五章：while 与 for 循环 (41-50) =================
+    ["while 条件循环", "只要体力 stamina 大于 0，就一直奔跑。", "stamina = 2\n", " stamina > 0:\n    print('奔跑中...')\n    stamina -= 1", ["while"], ["while", "for", "until", "loop"], ">>> 奔跑中...\n>>> 奔跑中...", "while 会在条件为 True 时持续循环执行。", "记得在循环内修改条件变量，避免死循环。"],
+    ["无限循环写法", "搭建游戏主循环框架，通常用哪个布尔值让 while 一直运行？", "while ", ":\n    print('运行一帧')\n    break", ["True"], ["True", "1==2", "False", "None"], ">>> 运行一帧", "while True: 是最经典的无限循环写法。", "通常配合内部的 if + break 来控制退出时机。"],
+    ["break 跳出循环", "遇到宝箱怪时，立刻中断搜索循环。", "for box in ['空', '怪', '金']:\n    if box == '怪':\n        ", "\n    print(box)", ["break"], ["break", "continue", "stop", "exit"], ">>> 空", "break 会直接终止整个循环。", "执行到 '怪' 时触发 break，后面的 '金' 不会被遍历。"],
+    ["continue 跳过本轮", "遇到石头时跳过，继续捡起后面的金币。", "for item in ['币', '石', '币']:\n    if item == '石':\n        ", "\n    print('捡到:', item)", ["continue"], ["continue", "break", "pass", "skip"], ">>> 捡到: 币\n>>> 捡到: 币", "continue 只跳过当前这一轮，循环还会继续。", "这与直接结束整个循环的 break 不同。"],
+    ["range 指定起止", "生成 1 到 3 的数字（包含 1 和 3）。", "for i in range(1, ", "):\n    print(i)", ["4"], ["4", "3", "2", "5"], ">>> 1\n>>> 2\n>>> 3", "range(start, stop) 同样是左闭右开，不包含 stop。", "想包含 3，结束值必须写 4。"],
+    ["range 步长参数", "只输出 0 到 6 之间的偶数（步长为 2）。", "for i in range(0, 7, ", "):\n    print(i)", ["2"], ["2", "1", "3", "0"], ">>> 0\n>>> 2\n>>> 4\n>>> 6", "range(起点, 终点, 步长) 的第三个参数控制每次增加多少。", "步长为 2 就会每次跳过一个数。"],
+    ["遍历字符串", "逐个打印出单词 'WIN' 的每一个字母。", "", " ch in 'WIN':\n    print(ch)", ["for"], ["for", "while", "each", "in"], ">>> W\n>>> I\n>>> N", "字符串也是可迭代对象，可以直接用 for 遍历。", "每次循环 ch 都会依次取到一个字符。"],
+    ["enumerate 获取索引", "同时获取装备的编号和名称。", "for idx, name in ", "(['剑', '盾']):\n    print(idx, name)", ["enumerate"], ["enumerate", "range", "zip", "index"], ">>> 0 剑\n>>> 1 盾", "enumerate() 会在遍历时自动附带从 0 开始的索引。", "比手动维护计数器变量干净得多。"],
+    ["zip 并行遍历", "同时遍历英雄名和对应的攻击力列表。", "for h, a in ", "(['战', '法'], [50, 80]):\n    print(h, a)", ["zip"], ["zip", "pair", "merge", "join"], ">>> 战 50\n>>> 法 80", "zip() 可以把多个列表像拉链一样一一对应打包遍历。", "遍历长度以最短的列表为准。"],
+    ["pass 空占位符", "循环结构先搭好架子，暂时什么都不做。", "for i in range(3):\n    ", "\nprint('框架搭建完毕')", ["pass"], ["pass", "None", "skip", "void"], ">>> 框架搭建完毕", "pass 是空语句，用来保持代码缩进结构完整。", "如果代码块留空不写 pass，Python 会报语法错误。"],
+
+    // ================= 第六章：列表与元组 (51-60) =================
+    ["列表末尾追加", "把新获得的 '药水' 添加到背包末尾。", "bag = ['剑']\nbag.", "('药水')\nprint(bag)", ["append"], ["append", "add", "push", "insert"], ">>> ['剑', '药水']", ".append() 是列表最常用的添加元素方法。", "它会直接修改原列表，把新元素放在最后。"],
+    ["指定位置插入", "把 '头盔' 插入到背包最前面（索引 0 的位置）。", "bag = ['剑', '盾']\nbag.", "(0, '头盔')\nprint(bag)", ["insert"], ["insert", "append", "put", "add"], ">>> ['头盔', '剑', '盾']", ".insert(索引, 元素) 可以在任意位置插入元素。", "原位置及后面的元素会自动向后顺移。"],
+    ["弹出末尾元素", "取出并使用背包最后一件道具。", "bag = ['剑', '红药']\nused = bag.", "()\nprint('使用了:', used)", ["pop"], ["pop", "del", "drop", "cut"], ">>> 使用了: 红药", ".pop() 默认移除并返回列表最后一个元素。", "也可以传入索引如 .pop(0) 弹出指定位置元素。"],
+    ["按值删除元素", "从背包中丢弃名为 '破布' 的垃圾物品。", "bag = ['剑', '破布', '盾']\nbag.", "('破布')\nprint(bag)", ["remove"], ["remove", "pop", "delete", "clear"], ">>> ['剑', '盾']", ".remove(值) 会删除列表中第一个匹配的指定值。", "如果值不存在会报错。"],
+    ["列表升序排序", "把混乱的等级数字从小到大排列。", "lvs = [15, 3, 9]\nlvs.", "()\nprint(lvs)", ["sort"], ["sort", "order", "rank", "align"], ">>> [3, 9, 15]", ".sort() 会直接对原列表进行升序排序。", "若要降序，可写 .sort(reverse=True)。"],
+    ["负数索引取值", "用负数索引直接取出列表最后一个元素。", "bag = ['木剑', '铁剑', '圣剑']\nprint(bag[", "])", ["-1"], ["-1", "0", "3", "-0"], ">>> 圣剑", "在 Python 中，索引 -1 永远代表最后一个元素。", "-2 代表倒数第二个，非常方便。"],
+    ["列表合并", "用加号把两个小背包合并成一个大背包。", "b1 = ['剑']\nb2 = ['盾']\nall_b = b1 ", " b2\nprint(all_b)", ["+"], ["+", "&", "*", "append"], ">>> ['剑', '盾']", "两个列表相加会生成一个包含所有元素的新列表。", "不会改变原来的 b1 和 b2。"],
+    ["统计元素出现次数", "数一数背包里一共有几瓶 '红药'。", "bag = ['红药', '蓝药', '红药']\nprint(bag.", "('红药'))", ["count"], ["count", "len", "find", "sum"], ">>> 2", ".count(元素) 用于统计某个元素在列表中出现的次数。", "字符串同样支持 .count() 方法。"],
+    ["不可变元组 Tuple", "使用圆括号定义一个不可修改的地图坐标元组。", "pos = ", "10, 20)\nprint(pos[0])", ["("], ["(", "[", "{", "<"], ">>> 10", "元组使用圆括号 ()，一旦创建就不能修改内部元素。", "适合存储固定不变的配置或坐标。"],
+    ["列表推导式", "一行代码生成 [0, 2, 4] 列表。", "nums = [x * 2 ", " x in range(3)]\nprint(nums)", ["for"], ["for", "while", "if", "in"], ">>> [0, 2, 4]", "列表推导式是 Python 极具特色的简洁写法。", "结构为：[表达式 for 变量 in 可迭代对象]。"],
+
+    // ================= 第七章：字典与集合 (61-70) =================
+    ["修改字典值", "勇者升级了，把字典里的等级 'lv' 修改为 2。", "hero = {'name': '凯', 'lv': 1}\nhero['lv'] ", " 2\nprint(hero['lv'])", ["="], ["=", ":", "==", "+="], ">>> 2", "通过 dict[键] = 新值 可以直接更新字典内容。", "如果键原本不存在，则会自动新增这一对键值。"],
+    ["安全获取键值 get", "用 .get() 查询可能不存在的 'mp' 键，避免程序报错。", "hero = {'hp': 100}\nprint(hero.", "('mp', 0))", ["get"], ["get", "find", "fetch", "read"], ">>> 0", ".get(键, 默认值) 在键不存在时不会报错，而是返回默认值。", "直接用 hero['mp'] 查询不存在的键会触发 KeyError。"],
+    ["删除字典键值对", "移除字典中过期的 'buff' 状态。", "hero = {'hp': 100, 'buff': '加速'}\nhero.", "('buff')\nprint(hero)", ["pop"], ["pop", "remove", "cut", "clear"], ">>> {'hp': 100}", "字典的 .pop(键) 可以删除指定的键值对。", "也可以用 del hero['buff']。"],
+    ["获取所有键名", "提取怪物属性字典中的所有键名。", "mob = {'hp': 50, 'atk': 10}\nprint(list(mob.", "()))", ["keys"], ["keys", "values", "items", "names"], ">>> ['hp', 'atk']", ".keys() 返回字典中所有的键。", ".values() 则返回所有的值。"],
+    ["遍历字典键值对", "使用 .items() 同时遍历字典的键和值。", "stats = {'力量': 15, '敏捷': 12}\nfor k, v in stats.", "():\n    print(k, v)", ["items"], ["items", "keys", "values", "pairs"], ">>> 力量 15\n>>> 敏捷 12", ".items() 会把每一对键值打包成元组返回。", "这是遍历字典最标准的写法。"],
+    ["创建去重集合 Set", "使用花括号（无冒号）创建一个自动去重的集合。", "tags = ", "'火', '火', '风'}\nprint(len(tags))", ["{"], ["{", "[", "(", "<"], ">>> 2", "集合（Set）同样用花括号 {}，但里面只有单个元素而非键值对。", "集合会自动剔除重复元素，所以长度为 2。"],
+    ["列表快速去重", "把有重复掉落物的列表转换成集合实现瞬间去重。", "drops = ['金', '金', '铁']\nunique = ", "(drops)\nprint(len(unique))", ["set"], ["set", "dict", "list", "tuple"], ">>> 2", "set() 函数可以把列表转为集合。", "这是 Python 中最快的去重技巧。"],
+    ["集合添加元素", "往已解锁的成就集合中添加新成就 '首胜'。", "ach = {'起航'}\nach.", "('首胜')\nprint(len(ach))", ["add"], ["add", "append", "push", "insert"], ">>> 2", "集合添加元素的方法是 .add()，而不是列表的 .append()。", "如果元素已存在，集合不会重复添加。"],
+    ["集合求交集", "找出两位勇者共同拥有的技能（交集）。", "s1 = {'斩击', '治疗'}\ns2 = {'治疗', '火球'}\nprint(s1 ", " s2)", ["&"], ["&", "|", "+", "-"], ">>> {'治疗'}", "在集合运算中，& 表示交集（两边都有的元素）。", "| 则表示并集（两边所有的元素）。"],
+    ["判断键是否存在", "检查字典中是否有 'armor'（护甲）属性。", "p = {'hp': 100}\nif 'armor' not ", " p:\n    print('无护甲')", ["in"], ["in", "at", "on", "has"], ">>> 无护甲", "对字典使用 in 默认检查的是“键名”是否存在。", "not in 则表示不存在。"],
+
+    // ================= 第八章：函数与参数 (71-80) =================
+    ["返回值 return", "让伤害计算函数把最终结果返回给调用者。", "def calc(atk):\n    ", " atk * 2\nprint(calc(15))", ["return"], ["return", "print", "yield", "back"], ">>> 30", "return 用于把函数内部的计算结果传递出去。", "函数执行到 return 就会立刻结束。"],
+    ["默认参数值", "给治疗函数设置默认恢复量为 50。", "def heal(amount", "50):\n    print('恢复:', amount)\nheal()", ["="], ["=", ":", "==", "->"], ">>> 恢复: 50", "在定义参数时写 amount=50 即可设置默认值。", "调用时不传参就用默认值，传参则覆盖默认值。"],
+    ["关键字参数传参", "指定参数名传参，无视参数顺序。", "def attack(target, dmg):\n    print(target, dmg)\nattack(dmg=99, ", "='史莱姆')", ["target"], ["target", "name", "to", "aim"], ">>> 史莱姆 99", "使用 参数名=值 的方式传参称为关键字参数。", "可以让代码可读性大幅提升。"],
+    ["可变位置参数 *args", "接收任意数量的装备名称。", "def pack(", "items):\n    print(len(items))\npack('剑', '盾', '弓')", ["*"], ["*", "**", "&", "$"], ">>> 3", "参数名前加一个星号 * 可以接收任意个位置参数。", "它们会在函数内部被打包成一个元组。"],
+    ["可变关键字参数 **kwargs", "接收任意数量的键值对属性。", "def build(", "attrs):\n    print(attrs['hp'])\nbuild(hp=200, mp=50)", ["**"], ["**", "*", "&", "@"], ">>> 200", "两个星号 ** 可以接收任意数量的关键字参数。", "它们会在内部被打包成一个字典。"],
+    ["lambda 匿名函数", "用一行 lambda 表达式定义快速翻倍函数。", "double = ", " x: x * 2\nprint(double(6))", ["lambda"], ["lambda", "def", "func", "fn"], ">>> 12", "lambda 用于创建简短的单行匿名函数。", "语法为：lambda 参数: 返回值表达式。"],
+    ["修改全局变量 global", "在函数内部声明要修改外部的全局变量 gold。", "gold = 10\ndef earn():\n    ", " gold\n    gold += 5\nearn()\nprint(gold)", ["global"], ["global", "outer", "public", "var"], ">>> 15", "函数内默认只能读取全局变量，不能直接修改。", "加上 global 声明后才能修改外部变量。"],
+    ["返回多个值", "函数同时返回商和余数（用逗号分隔）。", "def div_mod(a, b):\n    return a // b", " a % b\nx, y = div_mod(10, 3)\nprint(x, y)", [","], [",", "&", "and", "+"], ">>> 3 1", "Python 函数用逗号分隔即可同时返回多个值。", "本质上是返回了一个元组。"],
+    ["文档字符串 Docstring", "用三引号为函数编写说明文档。", "def fire():\n    ", "释放火球术'''\n    print('发射！')\nfire()", ["'''"], ["'''", "#", "//", "/*"], ">>> 发射！", "函数首行的三引号字符串被称为 Docstring。", "可以用 help(fire) 查看这段说明。"],
+    ["内置 map 映射函数", "把列表里的每个数字都传给 int 函数转换。", "nums = list(", "(int, ['1', '2']))\nprint(nums)", ["map"], ["map", "filter", "apply", "each"], ">>> [1, 2]", "map(函数, 列表) 会把函数依次应用到每个元素上。", "返回的是迭代器，通常用 list() 转成列表。"],
+
+    // ================= 第九章：异常处理 try-except (81-90) =================
+    ["基础异常捕获 try", "把可能出错的除法代码放进监控代码块中。", "", ":\n    print(10 / 0)\nexcept:\n    print('除数不能为零！')", ["try"], ["try", "catch", "test", "check"], ">>> 除数不能为零！", "try 块用于包裹可能发生运行错误的代码。", "必须与 except 配对使用。"],
+    ["捕获异常 except", "当 try 块中发生错误时，跳转到捕获分支。", "try:\n    int('abc')\n", ":\n    print('数字格式错误')", ["except"], ["except", "catch", "error", "else"], ">>> 数字格式错误", "Python 中捕获异常的关键字是 except（不是 catch）。", "捕获后程序不会崩溃，而是优雅地继续运行。"],
+    ["捕获指定异常类型", "专门捕获除零错误 ZeroDivisionError。", "try:\n    x = 5 / 0\nexcept ", ":\n    print('触发除零保护')", ["ZeroDivisionError"], ["ZeroDivisionError", "ValueError", "TypeError", "KeyError"], ">>> 触发除零保护", "指定具体异常类型可以防止掩盖其他未知 Bug。", "除以 0 会触发 ZeroDivisionError。"],
+    ["捕获值转换错误", "把非数字文字转成整数会触发哪种常见异常？", "try:\n    int('魔法')\nexcept ", ":\n    print('无法转为整数')", ["ValueError"], ["ValueError", "IndexError", "KeyError", "NameError"], ">>> 无法转为整数", "类型正确但值不合法时（如 int('abc')）触发 ValueError。", "处理玩家输入时非常常见。"],
+    ["捕获列表越界错误", "访问超出列表长度的索引会触发什么异常？", "try:\n    a = [1]\n    print(a[5])\nexcept ", ":\n    print('索引越界啦')", ["IndexError"], ["IndexError", "KeyError", "ValueError", "TypeError"], ">>> 索引越界啦", "列表或字符串索引超出范围会触发 IndexError。", "字典键不存在则是 KeyError。"],
+    ["获取异常详情 as", "把捕获到的错误信息赋值给变量 e 并打印。", "try:\n    1 / 0\nexcept Exception ", " e:\n    print('捕获:', e)", ["as"], ["as", "to", "in", "="], ">>> 捕获: division by zero", "使用 except 异常类型 as 变量名 可以拿到具体报错信息。", "方便记录错误日志。"],
+    ["无异常时执行 else", "只有当 try 块顺利执行、没有报错时才运行的代码块。", "try:\n    x = 10 / 2\nexcept:\n    print('出错')\n", ":\n    print('计算顺利:', x)", ["else"], ["else", "finally", "then", "ok"], ">>> 计算顺利: 5.0", "try-except 后面还可以接 else 分支。", "仅在未发生任何异常时触发。"],
+    ["无论如何都执行 finally", "不管有没有报错，最后都必须关闭宝箱（清理资源）。", "try:\n    print('打开宝箱')\nexcept:\n    print('触发陷阱')\n", ":\n    print('关闭宝箱')", ["finally"], ["finally", "always", "end", "last"], ">>> 打开宝箱\n>>> 关闭宝箱", "finally 块无论是否发生异常都会执行。", "常用于关闭文件、断开网络连接等收尾工作。"],
+    ["主动抛出异常 raise", "检测到非法负血量时，主动抛出异常警告。", "hp = -10\nif hp < 0:\n    ", " ValueError('血量不能为负')", ["raise"], ["raise", "throw", "error", "alert"], ">>> ValueError: 血量不能为负", "Python 使用 raise 关键字主动触发异常。", "用于阻止非法数据继续向下传递。"],
+    ["断言检查 assert", "断言能量必须大于 0，否则触发 AssertionError。", "mp = 50\n", " mp > 0, '能量耗尽'\nprint('施法正常')", ["assert"], ["assert", "check", "ensure", "verify"], ">>> 施法正常", "assert 条件, 错误提示 用于开发阶段的自我检查。", "条件为 True 时静默通过，为 False 时立刻报错。"],
+
+    // ================= 第十章：综合实战试炼 (91-100) =================
+    ["导入标准库模块", "导入 Python 内置的 random 随机数模块。", "", " random\nprint(random.randint(1, 1))", ["import"], ["import", "include", "require", "use"], ">>> 1", "使用 import 导入模块即可使用其中的强大工具。", "random 模块常用于游戏暴击、掉落概率计算。"],
+    ["精准导入函数", "只从 math 模块中导入平方根函数 sqrt。", "from math ", " sqrt\nprint(int(sqrt(16)))", ["import"], ["import", "get", "load", "use"], ">>> 4", "from 模块 import 函数 可以直接按名称调用函数。", "无需再写 math.sqrt()。"],
+    ["上下文管理器 with", "使用 with 语法安全打开并自动关闭文件。", "", " open('save.txt', 'w') as f:\n    pass\nprint('存档安全关闭')", ["with"], ["with", "using", "open", "try"], ">>> 存档安全关闭", "with 语句会在代码块结束时自动关闭文件。", "即使中间报错也能保证文件正常释放。"],
+    ["定义魔法类 Class", "使用面向对象关键字定义一个 Dragon 巨龙类。", "", " Dragon:\n    hp = 5000\nprint(Dragon.hp)", ["class"], ["class", "struct", "object", "type"], ">>> 5000", "class 用于创建自定义对象的蓝图。", "类名的首字母通常习惯大写。"],
+    ["类初始化方法 __init__", "编写类的构造函数，在创建对象时自动初始化属性。", "class Hero:\n    def ", "(self, name):\n        self.name = name\nh = Hero('林克')\nprint(h.name)", ["__init__"], ["__init__", "__new__", "init", "start"], ">>> 林克", "__init__ 是类的构造方法（前后各两个下划线）。", "第一个参数必须是 self，代表实例本身。"],
+    ["条件过滤推导式", "从列表中筛选出所有大于 50 的高伤害值。", "dmgs = [20, 85, 40, 99]\nhigh = [d for d in dmgs ", " d > 50]\nprint(high)", ["if"], ["if", "where", "when", "and"], ">>> [85, 99]", "在列表推导式末尾加上 if 条件即可实现过滤。", "一行代码就能同时完成遍历和筛选。"],
+    ["字符串拼接 join", "用连字符把列表里的单词合并成一个完整字符串。", "words = ['Python', 'Master']\nprint('-'.", "(words))", ["join"], ["join", "merge", "concat", "link"], ">>> Python-Master", "分隔符.join(列表) 是合并字符串列表的高效方法。", "它的作用正好与 .split() 相反。"],
+    ["全真判断 all", "判断三座魔法塔是否全部已激活（全为 True）。", "towers = [True, True, True]\nif ", "(towers):\n    print('封印解除！')", ["all"], ["all", "any", "every", "full"], ">>> 封印解除！", "all() 只有当所有元素都为 True 时才返回 True。", "any() 则是只要有一个为 True 就返回 True。"],
+    ["异常兜底输入转换", "完整实战：安全读取攻击力，若输入非数字则默认设为 10。", "try:\n    atk = int('无效文本')\n", " ValueError:\n    atk = 10\nprint('最终攻击力:', atk)", ["except"], ["except", "catch", "else", "finally"], ">>> 最终攻击力: 10", "将 int() 转换放在 try-except ValueError 中是工程最佳实践。", "彻底杜绝玩家乱输入导致程序崩溃。"],
+    ["终极通关密语", "恭喜来到第 100 关！打印出你的王者宣言 'I AM PYTHON MASTER'。", "", "('I AM PYTHON MASTER')", ["print"], ["print", "return", "input", "pass"], ">>> I AM PYTHON MASTER", "首尾呼应，用最经典的 print() 为百关试炼画上句号！", "🏆 恭喜你完成了全部 100 关挑战，你已经具备扎实的 Python 基础语法能力！"]
+  ];
+
+  // 将紧凑数据映射为结构化关卡对象
+  const levels = rawLevels.map((item, idx) => ({
+    id: idx,
+    chapterIdx: Math.floor(idx / 10),
+    title: `第 ${idx + 1} 关：${item[0]}`,
+    story: item[1],
+    codeBefore: item[2],
+    codeAfter: item[3],
+    placeholder: "填入代码",
+    answer: item[4],
+    choices: item[5],
+    output: item[6],
+    hint: `💡 提示：${item[7]}`,
+    explanation: `🎉 ${item[8]}`
+  }));
+
+  // 状态与本地存档
+  const STORAGE_KEY = "py_adventure_100_save";
+  let savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"currentIdx":0,"solved":[]}');
+  let currentIdx = Math.min(savedData.currentIdx || 0, levels.length - 1);
+  let solvedSet = new Set(savedData.solved || []);
+  let levelSolved = false;
+  let soundEnabled = true;
+
+  function saveProgress() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      currentIdx,
+      solved: Array.from(solvedSet)
+    }));
+  }
+
+  // 初始化章节下拉菜单
+  const chapterSelect = document.getElementById("chapter-select");
+  chapters.forEach((ch, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = ch;
+    chapterSelect.appendChild(opt);
+  });
+
+  // Web Audio 合成音效
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playSound(type) {
+    if (!soundEnabled) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'click') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.start(now); osc.stop(now + 0.05);
+    } else if (type === 'success') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.07);
+      osc.frequency.setValueAtTime(783.99, now + 0.14);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.start(now); osc.stop(now + 0.3);
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(175, now);
+      osc.frequency.linearRampToValueAtTime(125, now + 0.18);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById("sound-toggle").textContent = soundEnabled ? "🔊" : "🔇";
+  }
+
+  function toggleMap() {
+    playSound('click');
+    const drawer = document.getElementById("map-drawer");
+    drawer.style.display = drawer.style.display === "block" ? "none" : "block";
+    renderMapGrid();
+  }
+
+  function renderMapGrid() {
+    const grid = document.getElementById("map-grid");
+    grid.innerHTML = "";
+    levels.forEach((lvl, idx) => {
+      const node = document.createElement("div");
+      node.className = "map-node";
+      if (solvedSet.has(idx)) node.classList.add("solved");
+      if (idx === currentIdx) node.classList.add("active");
+      node.textContent = idx + 1;
+      node.onclick = () => {
+        playSound('click');
+        currentIdx = idx;
+        loadLevel();
+        document.getElementById("map-drawer").style.display = "none";
+      };
+      grid.appendChild(node);
+    });
+  }
+
+  function jumpChapter(chIdx) {
+    playSound('click');
+    currentIdx = parseInt(chIdx, 10) * 10;
+    loadLevel();
+  }
+
+  function loadLevel() {
+    levelSolved = false;
+    const lvl = levels[currentIdx];
+    saveProgress();
+
+    document.getElementById("level-indicator").textContent = `${currentIdx + 1} / ${levels.length}`;
+    document.getElementById("solved-indicator").textContent = `已通关: ${solvedSet.size}`;
+    document.getElementById("progress-bar").style.width = `${(solvedSet.size / levels.length) * 100}%`;
+
+    chapterSelect.value = lvl.chapterIdx;
+    document.getElementById("chapter-tag").textContent = chapters[lvl.chapterIdx];
+    document.getElementById("level-title").textContent = lvl.title;
+    document.getElementById("story-text").textContent = lvl.story;
+    document.getElementById("hint-text").textContent = lvl.hint;
+
+    const codeBox = document.getElementById("code-box");
+    codeBox.innerHTML = "";
+    codeBox.appendChild(document.createTextNode(lvl.codeBefore));
+
+    const inputEl = document.createElement("input");
+    inputEl.type = "text";
+    inputEl.id = "user-code";
+    inputEl.className = "code-input";
+    inputEl.placeholder = lvl.placeholder;
+    inputEl.autocomplete = "off";
+    inputEl.autocorrect = "off";
+    inputEl.autocapitalize = "off";
+    inputEl.spellcheck = false;
+    inputEl.setAttribute("enterkeyhint", "go");
+    codeBox.appendChild(inputEl);
+    codeBox.appendChild(document.createTextNode(lvl.codeAfter));
+
+    const quickKeysBox = document.getElementById("quick-keys");
+    quickKeysBox.innerHTML = "";
+    lvl.choices.forEach(choice => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key-chip";
+      btn.textContent = choice;
+      btn.onclick = () => {
+        if (levelSolved) return;
+        playSound('click');
+        inputEl.value = choice;
+      };
+      quickKeysBox.appendChild(btn);
+    });
+
+    document.getElementById("terminal-box").style.display = "none";
+    document.getElementById("feedback-box").className = "feedback";
+    document.getElementById("feedback-box").textContent = "";
+    document.getElementById("submit-btn").style.display = "inline-block";
+    document.getElementById("skip-btn").style.display = "inline-block";
+    document.getElementById("next-btn").style.display = "none";
+
+    inputEl.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        inputEl.blur();
+        if (!levelSolved) checkAnswer();
+        else nextLevel();
+      }
+    });
+  }
+
+  function showTerminal(text) {
+    document.getElementById("terminal-output").textContent = text;
+    document.getElementById("terminal-box").style.display = "block";
+  }
+
+  function checkAnswer() {
+    if (levelSolved) return;
+    const inputEl = document.getElementById("user-code");
+    const inputVal = inputEl.value.trim();
+    const lvl = levels[currentIdx];
+    const feedback = document.getElementById("feedback-box");
+
+    if (lvl.answer.includes(inputVal)) {
+      playSound('success');
+      levelSolved = true;
+      solvedSet.add(currentIdx);
+      saveProgress();
+
+      document.getElementById("solved-indicator").textContent = `已通关: ${solvedSet.size}`;
+      document.getElementById("progress-bar").style.width = `${(solvedSet.size / levels.length) * 100}%`;
+
+      showTerminal(lvl.output);
+      feedback.className = "feedback success";
+      feedback.textContent = lvl.explanation;
+
+      inputEl.disabled = true;
+      document.getElementById("submit-btn").style.display = "none";
+      document.getElementById("skip-btn").style.display = "none";
+      document.getElementById("next-btn").style.display = "inline-block";
+    } else {
+      playSound('error');
+      showTerminal(`SyntaxError / NameError: 无效的输入 '${inputVal || "空"}'`);
+      feedback.className = "feedback error";
+      feedback.textContent = "❌ 代码运行报错啦！可直接点击上方候选词填入，或检查大小写与符号。";
+    }
+  }
+
+  function skipLevel() {
+    if (levelSolved) return;
+    playSound('click');
+    levelSolved = true;
+    const lvl = levels[currentIdx];
+    const feedback = document.getElementById("feedback-box");
+
+    document.getElementById("user-code").value = lvl.answer[0];
+    document.getElementById("user-code").disabled = true;
+
+    showTerminal(lvl.output);
+    feedback.className = "feedback error";
+    feedback.textContent = `⏭️ 已跳过（不计入通关数）。正确答案是「${lvl.answer[0]}」。${lvl.explanation}`;
+
+    document.getElementById("submit-btn").style.display = "none";
+    document.getElementById("skip-btn").style.display = "none";
+    document.getElementById("next-btn").style.display = "inline-block";
+  }
+
+  function nextLevel() {
+    playSound('click');
+    if (currentIdx < levels.length - 1) {
+      currentIdx++;
+      loadLevel();
+    } else {
+      alert(`🏆 恭喜到达终点！当前累计已独立通关 ${solvedSet.size} / 100 关！你可以通过顶部“关卡地图”查漏补缺。`);
+    }
+  }
+
+  function resetProgress() {
+    if (confirm("确定要清空所有 100 关的通关进度并重新开始吗？")) {
+      localStorage.removeItem(STORAGE_KEY);
+      solvedSet.clear();
+      currentIdx = 0;
+      loadLevel();
+      renderMapGrid();
+    }
+  }
+
+  loadLevel();
+</script>
+
+</body>
+</html>
