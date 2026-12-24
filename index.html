@@ -382,15 +382,42 @@
     if (!text) return "";
     return text
       .replace(/[\u{1F300}-\u{1F9FF}]/gu, "")
-      .replace(/__([a-zA-Z0-9_]+)__/g, "双下划线 $1")
-      .replace(/!=/g, "不等于")
-      .replace(/==/g, "双等号")
-      .replace(/>=/g, "大于等于")
-      .replace(/<=/g, "小于等于")
-      .replace(/\(\)/g, "")
-      .replace(/[`#*>{}\[\]]/g, " ")
+      .replace(/__([a-zA-Z0-9_]+)__/g, "双下划线 $1 ")
+      .replace(/!=/g, " 不等于 ")
+      .replace(/==/g, " 双等号 ")
+      .replace(/>=/g, " 大于等于 ")
+      .replace(/<=/g, " 小于等于 ")
+      .replace(/\+=/g, " 加等于 ")
+      .replace(/-=/g, " 减等于 ")
+      .replace(/\*\*/g, " 次方 ")
+      .replace(/\/\//g, " 整除 ")
+      .replace(/->/g, " 箭头 ")
+      .replace(/:=/g, " 海象运算符 ")
+      .replace(/=/g, " 等于 ")
+      .replace(/,/g, " 英文逗号 ")
+      .replace(/\./g, " 点 ")
+      .replace(/:/g, " 英文冒号 ")
+      .replace(/'/g, " 单引号 ")
+      .replace(/"/g, " 双引号 ")
+      .replace(/\(\)/g, " 括号 ")
+      .replace(/\(/g, " 左括号 ")
+      .replace(/\)/g, " 右括号 ")
+      .replace(/\[/g, " 左中括号 ")
+      .replace(/\]/g, " 右中括号 ")
+      .replace(/\{/g, " 左花括号 ")
+      .replace(/\}/g, " 右花括号 ")
+      .replace(/[`#*>]/g, " ")
+      .replace(/\n+/g, "，换行，")
       .replace(/\s+/g, " ")
       .trim();
+  }
+
+  function replayStory() {
+    if (!levels[currentIdx]) return;
+    const lvl = levels[currentIdx];
+    // 把代码前半段、填空位置、代码后半段拼接到朗读内容中
+    const codeFull = `${lvl.codeBefore} [此处填入代码] ${lvl.codeAfter}`;
+    speakText(`${lvl.title}。${lvl.story}。代码题目如下：${codeFull}`);
   }
 
   function speakText(rawText) {
@@ -422,12 +449,6 @@
     if (ttsEnabled && levels[currentIdx]) {
       replayStory();
     }
-  }
-
-  function replayStory() {
-    if (!levels[currentIdx]) return;
-    const lvl = levels[currentIdx];
-    speakText(`${lvl.title}。${lvl.story}`);
   }
 
   function speakHint() {
